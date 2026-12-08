@@ -2015,9 +2015,12 @@ impl Core {
                     changes,
                 } => self.on_sync(source, head, changes, false),
             ToWorker::Applied { head, stamped, .. } => {
+                self.ack += 1;
                 self.unreviewed.clear();
                 self.settle_items(true);
                 self.on_applied(head, stamped);
+                // the ack tells the UI the copy now holds the Apply and its value records
+                self.send(FromWorker::Plan(Arc::new(self.empty_view())));
             }
             ToWorker::View(view) => self.set_view(view),
             ToWorker::Mcp { call } => self.on_mcp(call),
@@ -3553,7 +3556,7 @@ impl UiSession {
                 None
             }
         });
-        self.send(ToWorker::Applied {
+        self.acked_send(ToWorker::Applied {
             head: self.head,
             op_seq,
             stamped,
