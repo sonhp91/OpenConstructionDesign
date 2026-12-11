@@ -3308,5 +3308,9 @@
 "xl.msg.tag_x_is_removed_with_x_x": "7e9f4bf3",
 "brand.organization.title": "ba321ca0",
 "brand.organization.name": "1fff52fb",
-"brand.organization.open": "98ae6b1b"
+"brand.organization.open": "98ae6b1b",
+"app.fullscreen": "d3f30230",
+"app.fullscreen.exit": "ffcb7533",
+"app.reload": "94fb7f78",
+"app.reload.error": "50c4e74a"
 }

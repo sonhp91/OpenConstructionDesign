@@ -12,6 +12,16 @@ use crate::ai::ui::modes::{self as ai_modes, AiMode};
 use ddc_ui::widgets::shell_kit;
 use crate::ui_kit::KitScroll;
 
+#[cfg(target_arch = "wasm32")]
+fn reload_browser_app() -> Result<(), String> {
+    let window = web_sys::window()
+        .ok_or_else(|| "browser window is unavailable".to_string())?;
+    window
+        .location()
+        .reload()
+        .map_err(|e| format!("{e:?}"))
+}
+
 #[path = "browser_sec.rs"]
 pub(crate) mod browser_sec;
 #[path = "browser.rs"]
@@ -160,10 +170,14 @@ impl EditorApp {
         // search in the middle, work-mode group at the right; the group never covers the search
         let left_end = ui.cursor().left();
         let mode = self.mode_text();
-        // the Help icon takes the bar's right end; the work-mode group ends before it
-        let help_w = self.sh.theme.d().control + 4.0 + ddc_ui::theme::space::XS;
+        // Browser controls share the right end with Help; the work-mode group ends before them.
+        let control_count = if cfg!(target_arch = "wasm32") { 3.0 } else { 1.0 };
+        let right_controls_w = self.sh.theme.d().control * control_count
+            + ui.spacing().item_spacing.x * (control_count - 1.0)
+            + 4.0
+            + ddc_ui::theme::space::XS;
         let mut bar = full;
-        bar.max.x -= help_w;
+        bar.max.x -= right_controls_w;
         let fit = self.title_fit(ui, &mode, bar, left_end);
         self.sh.ribbon.host_search = fit.search.is_some();
         let th = &self.sh.theme;
@@ -229,9 +243,57 @@ impl EditorApp {
         let at = egui::UiBuilder::new()
             .max_rect(slot)
             .layout(egui::Layout::left_to_right(egui::Align::Center));
-        if ui.scope_builder(at, |ui| self.icon_cmd(ui, "app.help", false, true)).inner {
-            fire.push("app.help".into());
-        }
+        ui.scope_builder(at, |ui| {
+            #[cfg(target_arch = "wasm32")]
+            {
+                let full_tip = self.sh.cat.t(if self.chrome.full {
+                    "app.fullscreen.exit"
+                } else {
+                    "app.fullscreen"
+                });
+                let full = {
+                    let sh = &mut self.sh;
+                    widgets::icon_button(
+                        ui,
+                        &mut sh.icons,
+                        &sh.theme,
+                        "maximize",
+                        self.chrome.full,
+                        &full_tip,
+                    )
+                };
+                if full.clicked() {
+                    fire.push("view.maximize".into());
+                }
+
+                let reload_tip = self.sh.cat.t("app.reload");
+                let reload = {
+                    let sh = &mut self.sh;
+                    widgets::icon_button(
+                        ui,
+                        &mut sh.icons,
+                        &sh.theme,
+                        "link-reload",
+                        false,
+                        &reload_tip,
+                    )
+                };
+                if reload.clicked() {
+                    if let Err(error) = reload_browser_app() {
+                        let message = self
+                            .sh
+                            .cat
+                            .tf("app.reload.error", &[("error", error.as_str())]);
+                        self.sh
+                            .toasts
+                            .push(ddc_ui::notify::Level::Error, message, None);
+                    }
+                }
+            }
+            if self.icon_cmd(ui, "app.help", false, true) {
+                fire.push("app.help".into());
+            }
+        });
     }
 
     /// The browser panel at `width` points, for the layout probe.
