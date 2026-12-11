@@ -1185,6 +1185,10 @@ impl EditorApp {
         crate::set_ui_lang(self.sh.cat.lang);
         #[cfg(target_arch = "wasm32")]
         if let Some(document) = web_sys::window().and_then(|window| window.document()) {
+            let is_fullscreen = document.fullscreen_element().is_some();
+            if is_fullscreen && ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
+                document.exit_fullscreen();
+            }
             self.chrome.full = document.fullscreen_element().is_some();
         }
         #[cfg(not(target_arch = "wasm32"))]
