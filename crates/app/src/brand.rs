@@ -118,9 +118,7 @@ fn organization_logo_response(ui: &mut egui::Ui, side: f32) -> Option<egui::Resp
 }
 
 fn open_organization(ui: &egui::Ui) {
-    if crate::update::open_url(URL_ORGANIZATION).is_err() {
-        ui.ctx().copy_text(URL_ORGANIZATION.to_string());
-    }
+    ui.ctx().open_url(egui::OpenUrl::new_tab(URL_ORGANIZATION));
 }
 
 /// The clickable organization logo at `side` logical px high, for headers.
@@ -175,6 +173,17 @@ mod tests {
             });
         });
         assert!(clickable);
+    }
+
+    #[test]
+    fn organization_link_opens_the_company_site() {
+        let ctx = egui::Context::default();
+        let output = ctx.run(Default::default(), |ctx| {
+            egui::CentralPanel::default().show(ctx, |ui| open_organization(ui));
+        });
+        assert!(output.platform_output.commands.iter().any(|command| {
+            matches!(command, egui::OutputCommand::OpenUrl(url) if url.url == URL_ORGANIZATION)
+        }));
     }
 
     #[test]
