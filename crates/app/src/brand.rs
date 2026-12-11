@@ -109,10 +109,29 @@ pub fn window_icon() -> egui::IconData {
     }
 }
 
-/// The organization logo at `side` logical px high, for headers.
+fn organization_logo_response(ui: &mut egui::Ui, side: f32) -> Option<egui::Response> {
+    let (texture, ratio) = logo_texture(ui.ctx())?;
+    Some(ui.add(
+        egui::Image::new((texture.id(), Vec2::new(side * ratio, side)))
+            .sense(egui::Sense::click()),
+    ))
+}
+
+fn open_organization(ui: &egui::Ui) {
+    if crate::update::open_url(URL_ORGANIZATION).is_err() {
+        ui.ctx().copy_text(URL_ORGANIZATION.to_string());
+    }
+}
+
+/// The clickable organization logo at `side` logical px high, for headers.
 pub fn organization_logo(ui: &mut egui::Ui, side: f32) {
-    if let Some((texture, ratio)) = logo_texture(ui.ctx()) {
-        ui.add(egui::Image::new((texture.id(), Vec2::new(side * ratio, side))));
+    if let Some(response) = organization_logo_response(ui, side) {
+        let response = response
+            .on_hover_cursor(egui::CursorIcon::PointingHand)
+            .on_hover_text(URL_ORGANIZATION);
+        if response.clicked() {
+            open_organization(ui);
+        }
     }
 }
 
@@ -125,14 +144,12 @@ pub fn organization_block(ui: &mut egui::Ui, th: &Theme, c: &Catalog) {
     );
     ui.add_space(space::XS);
     ui.horizontal(|ui| {
-        if let Some((texture, ratio)) = logo_texture(ui.ctx()) {
-            ui.add(egui::Image::new((texture.id(), Vec2::new(120.0, 120.0 / ratio))));
-        }
+        organization_logo(ui, 120.0);
         ui.vertical(|ui| {
             ui.spacing_mut().item_spacing.y = space::XXS;
             let link = ui.link(RichText::new(c.t("brand.organization.name")).font(th.font(Role::BodyStrong)));
-            if link.clicked() && crate::update::open_url(URL_ORGANIZATION).is_err() {
-                ui.ctx().copy_text(URL_ORGANIZATION.to_string());
+            if link.clicked() {
+                open_organization(ui);
             }
             ui.label(
                 RichText::new(c.t("brand.organization.open"))
@@ -146,6 +163,19 @@ pub fn organization_block(ui: &mut egui::Ui, th: &Theme, c: &Catalog) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn organization_logo_is_clickable() {
+        let ctx = egui::Context::default();
+        let mut clickable = false;
+        let _ = ctx.run(Default::default(), |ctx| {
+            egui::CentralPanel::default().show(ctx, |ui| {
+                clickable = organization_logo_response(ui, 32.0)
+                    .is_some_and(|response| response.sense().click);
+            });
+        });
+        assert!(clickable);
+    }
 
     #[test]
     fn embedded_company_logo_renders_a_window_icon() {
