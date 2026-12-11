@@ -364,9 +364,44 @@ fn h_scale_down(app: &mut EditorApp) {
     scale_by(app, false);
 }
 
-/// F11: the frame loop sends the viewport command when `full` differs from `full_sent`.
+#[cfg(target_arch = "wasm32")]
+fn toggle_browser_fullscreen(app: &mut EditorApp) {
+    let result = (|| {
+        let window = web_sys::window()
+            .ok_or_else(|| "browser window is unavailable".to_string())?;
+        let document = window
+            .document()
+            .ok_or_else(|| "browser document is unavailable".to_string())?;
+        if document.fullscreen_element().is_some() {
+            document.exit_fullscreen();
+            Ok(())
+        } else {
+            document
+                .document_element()
+                .ok_or_else(|| "browser document root is unavailable".to_string())?
+                .request_fullscreen()
+                .map_err(|error| format!("{error:?}"))
+        }
+    })();
+
+    if let Err(error) = result {
+        let message = app
+            .sh
+            .cat
+            .tf("app.fullscreen.error", &[("error", error.as_str())]);
+        app.sh
+            .toasts
+            .push(ddc_ui::notify::Level::Error, message, None);
+    }
+}
+
 fn h_maximize(app: &mut EditorApp) {
-    app.chrome.full = !app.chrome.full;
+    #[cfg(target_arch = "wasm32")]
+    toggle_browser_fullscreen(app);
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        app.chrome.full = !app.chrome.full;
+    }
 }
 
 fn h_issues(app: &mut EditorApp) {

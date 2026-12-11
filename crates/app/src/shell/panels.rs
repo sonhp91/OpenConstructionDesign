@@ -12,16 +12,6 @@ use crate::ai::ui::modes::{self as ai_modes, AiMode};
 use ddc_ui::widgets::shell_kit;
 use crate::ui_kit::KitScroll;
 
-#[cfg(target_arch = "wasm32")]
-fn reload_browser_app() -> Result<(), String> {
-    let window = web_sys::window()
-        .ok_or_else(|| "browser window is unavailable".to_string())?;
-    window
-        .location()
-        .reload()
-        .map_err(|e| format!("{e:?}"))
-}
-
 #[path = "browser_sec.rs"]
 pub(crate) mod browser_sec;
 #[path = "browser.rs"]
@@ -47,6 +37,8 @@ pub(crate) mod type_library;
 #[path = "wall_type_editor.rs"]
 pub(crate) mod wall_type_editor;
 use ddc_ui::widgets::type_pick::{Pick, TypePick};
+
+const URL_DESKTOP_RELEASES: &str = "https://github.com/sonhp91/OpenConstructionDesign/releases";
 
 /// Height of the options bar under the command surface.
 const OPTIONS_H: f32 = 40.0;
@@ -266,28 +258,20 @@ impl EditorApp {
                     fire.push("view.maximize".into());
                 }
 
-                let reload_tip = self.sh.cat.t("app.reload");
-                let reload = {
+                let download_tip = self.sh.cat.t("app.download.desktop");
+                let download = {
                     let sh = &mut self.sh;
                     widgets::icon_button(
                         ui,
                         &mut sh.icons,
                         &sh.theme,
-                        "link-reload",
+                        "link",
                         false,
-                        &reload_tip,
+                        &download_tip,
                     )
                 };
-                if reload.clicked() {
-                    if let Err(error) = reload_browser_app() {
-                        let message = self
-                            .sh
-                            .cat
-                            .tf("app.reload.error", &[("error", error.as_str())]);
-                        self.sh
-                            .toasts
-                            .push(ddc_ui::notify::Level::Error, message, None);
-                    }
+                if download.clicked() {
+                    ui.ctx().open_url(egui::OpenUrl::new_tab(URL_DESKTOP_RELEASES));
                 }
             }
             if self.icon_cmd(ui, "app.help", false, true) {

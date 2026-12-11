@@ -31,7 +31,9 @@ hidden, the editor keeps one copy per project in the browser's IndexedDB (at mos
 The ERP taking the draft removes the copy. At the next open the editor asks "Restore unsaved
 work?" (English, German, Spanish, Arabic, Japanese and more) and changes nothing before the answer.
 Where IndexedDB is blocked, nothing is kept locally.
-On the browser build, the toolbar places full-screen and reload controls beside Help.
+On the browser build, the toolbar places full-screen and desktop-app download buttons beside Help.
+The download button opens the repository Releases page; desktop installers are available there
+when a release includes them.
 
 The editor itself (model, drawing, recalculation) runs on the page's one thread, so a long step
 holds the page for its length. What can leave that thread does: the check of a draft package

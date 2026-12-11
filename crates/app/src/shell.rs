@@ -1183,6 +1183,11 @@ impl EditorApp {
         crate::view_gfx_ui::mat_swatch::pump(ctx, rs);
         self.sync_level_tool();
         crate::set_ui_lang(self.sh.cat.lang);
+        #[cfg(target_arch = "wasm32")]
+        if let Some(document) = web_sys::window().and_then(|window| window.document()) {
+            self.chrome.full = document.fullscreen_element().is_some();
+        }
+        #[cfg(not(target_arch = "wasm32"))]
         if self.chrome.full != self.chrome.full_sent {
             self.chrome.full_sent = self.chrome.full;
             ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(self.chrome.full));
