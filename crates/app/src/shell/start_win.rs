@@ -674,7 +674,7 @@ impl EditorApp {
             self.start_whats_new(ui, &mut act);
         }
         ui.add_space(space::XL);
-        crate::brand::family_block(ui, &self.sh.theme, &self.sh.cat);
+        crate::brand::organization_block(ui, &self.sh.theme, &self.sh.cat);
         act
     }
 

@@ -25,7 +25,7 @@ pub const RELEASES: &str = "https://github.com/sonhp91/OpenConstructionDesign/re
 /// Administrators set this (1, true, yes, on) to keep every build of an image off the network.
 pub const DISABLE_ENV: &str = "DDC_DISABLE_UPDATE_CHECK";
 /// GitHub refuses a request without a user agent; this one carries no version or machine name.
-const USER_AGENT: &str = "HungTriDesign"
+const USER_AGENT: &str = "HungTriDesign";
 const DAY: u64 = 86_400;
 /// An automatic check waits this long after the first frame: nothing goes out at launch.
 pub const AUTO_DELAY_SECS: u64 = 60;
