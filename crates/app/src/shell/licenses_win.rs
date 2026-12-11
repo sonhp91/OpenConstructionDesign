@@ -93,7 +93,7 @@ pub fn about_lines(i: &AboutInfo) -> Vec<(&'static str, String)> {
 
 /// Text for the clipboard; labels in English so a report reads the same in any UI language.
 pub fn copy_text(i: &AboutInfo, c: &Catalog) -> String {
-    let mut t = format!("{}\n", c.t_in(Lang::En, "about.product"));
+    let mut t = format!("{}\n", crate::brand::PRODUCT);
     for (k, val) in about_lines(i) {
         t.push_str(&format!("{}: {}\n", c.t_in(Lang::En, k), val));
     }

@@ -703,9 +703,9 @@ impl EditorApp {
         let s = &mut self.sh;
         let (th, c) = (&s.theme, &s.cat);
         ui.horizontal(|ui| {
-            crate::brand::design_mark(ui, th, 28.0);
+            crate::brand::organization_logo(ui, 28.0);
             ui.label(
-                RichText::new(c.t("start.brand"))
+                RichText::new(crate::brand::PRODUCT)
                     .font(th.font(Role::Heading))
                     .color(th.c("text.primary")),
             );

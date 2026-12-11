@@ -19,13 +19,13 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 pub const ENDPOINT: &str =
-    "https://api.github.com/repos/datadrivenconstruction/OpenConstructionDesign/releases/latest";
+    "https://api.github.com/repos/sonhp91/OpenConstructionDesign/releases/latest";
 /// Every release page this build opens starts with this.
-pub const RELEASES: &str = "https://github.com/datadrivenconstruction/OpenConstructionDesign/releases/";
+pub const RELEASES: &str = "https://github.com/sonhp91/OpenConstructionDesign/releases/";
 /// Administrators set this (1, true, yes, on) to keep every build of an image off the network.
 pub const DISABLE_ENV: &str = "DDC_DISABLE_UPDATE_CHECK";
 /// GitHub refuses a request without a user agent; this one carries no version or machine name.
-const USER_AGENT: &str = "OpenConstructionDesign";
+const USER_AGENT: &str = "HungTriDesign"
 const DAY: u64 = 86_400;
 /// An automatic check waits this long after the first frame: nothing goes out at launch.
 pub const AUTO_DELAY_SECS: u64 = 60;
@@ -1858,7 +1858,7 @@ mod tests {
         let seen = seen.borrow();
         assert_eq!(seen[0].0, ENDPOINT);
         assert!(!ENDPOINT.contains('?'), "no query: no version, system or install kind");
-        assert!(ENDPOINT.starts_with("https://api.github.com/repos/datadrivenconstruction/OpenConstructionDesign/"));
+        assert!(ENDPOINT.starts_with("https://api.github.com/repos/sonhp91/OpenConstructionDesign/"));
         assert_eq!(seen[0].1, "W/\"abc\"", "the stored answer is asked about again");
         assert_eq!(seen[1].1, "", "no ETag without an answer to repeat");
         assert!(!USER_AGENT.chars().any(|c| c.is_ascii_digit()), "bare agent: no version");
@@ -1942,11 +1942,11 @@ mod tests {
     #[test]
     fn release_page_stays_on_our_releases() {
         for bad in [
-            "http://github.com/datadrivenconstruction/OpenConstructionDesign/releases/tag/v1",
+            "http://github.com/sonhp91/OpenConstructionDesign/releases/tag/v1",
             "https://github.com/evil/OpenConstructionDesign/releases/tag/v1",
-            "https://github.com.evil.test/datadrivenconstruction/OpenConstructionDesign/releases/",
-            "https://github.com/datadrivenconstruction/OpenConstructionDesign/releases/tag/a b",
-            "https://github.com/datadrivenconstruction/OpenConstructionDesign/issues/1",
+            "https://github.com.evil.test/sonhp91/OpenConstructionDesign/releases/",
+            "https://github.com/sonhp91/OpenConstructionDesign/releases/tag/a b",
+            "https://github.com/sonhp91/OpenConstructionDesign/issues/1",
             "javascript:alert(1)",
         ] {
             assert_eq!(safe_release_url(bad), None, "{bad}");

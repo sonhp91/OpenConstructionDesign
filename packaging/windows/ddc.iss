@@ -10,31 +10,31 @@
 #endif
 
 [Setup]
-AppId={{6F1D2B7A-3C4E-4B8A-9D52-0DC0F5E1A7C3}
-AppName=OpenConstructionDesign
+AppId={{B4A108C2-FB3B-4909-99B9-71024BE7105C}
+AppName=Hưng Trí Design
 AppVersion={#AppVersion}
-AppPublisher=DataDrivenConstruction
-AppPublisherURL=https://github.com/datadrivenconstruction/OpenConstructionDesign
-DefaultDirName={autopf}\OpenConstructionDesign
-DefaultGroupName=OpenConstructionDesign
+AppPublisher=Hưng Trí
+AppPublisherURL=https://hungtri.com
+DefaultDirName={autopf}\Hung Tri Design
+DefaultGroupName=Hưng Trí Design
 DisableProgramGroupPage=yes
 ; per-user by default (no admin); the dialog lets the user choose all-users
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog commandline
 OutputDir={#OutDir}
-OutputBaseFilename=OpenConstructionDesign-{#AppVersion}-windows-x64-setup
+OutputBaseFilename=HungTriDesign-{#AppVersion}-windows-x64-setup
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 Compression=lzma2
 SolidCompression=yes
-UninstallDisplayName=OpenConstructionDesign
+UninstallDisplayName=Hưng Trí Design
 UninstallDisplayIcon={app}\ddc-app.exe
 ChangesAssociations=yes
 WizardStyle=modern
 
 [Tasks]
 Name: desktopicon; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
-Name: assoc; Description: "Open .ddc project files with OpenConstructionDesign"; GroupDescription: "File associations:"
+Name: assoc; Description: "Open .ddc project files with Hưng Trí Design"; GroupDescription: "File associations:"
 
 [Files]
 Source: "{#SourceDir}\ddc-app.exe"; DestDir: "{app}"; Flags: ignoreversion
@@ -45,16 +45,16 @@ Source: "{#SourceDir}\README.md"; DestDir: "{app}"; Flags: ignoreversion skipifs
 Source: "{#SourceDir}\THIRD_PARTY_LICENSES.txt"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
 
 [Icons]
-Name: "{autoprograms}\OpenConstructionDesign"; Filename: "{app}\ddc-app.exe"
-Name: "{autoprograms}\Uninstall OpenConstructionDesign"; Filename: "{uninstallexe}"
-Name: "{userdesktop}\OpenConstructionDesign"; Filename: "{app}\ddc-app.exe"; Tasks: desktopicon; Check: not IsAdminInstallMode
-Name: "{commondesktop}\OpenConstructionDesign"; Filename: "{app}\ddc-app.exe"; Tasks: desktopicon; Check: IsAdminInstallMode
+Name: "{autoprograms}\Hưng Trí Design"; Filename: "{app}\ddc-app.exe"
+Name: "{autoprograms}\Uninstall Hưng Trí Design"; Filename: "{uninstallexe}"
+Name: "{userdesktop}\Hưng Trí Design"; Filename: "{app}\ddc-app.exe"; Tasks: desktopicon; Check: not IsAdminInstallMode
+Name: "{commondesktop}\Hưng Trí Design"; Filename: "{app}\ddc-app.exe"; Tasks: desktopicon; Check: IsAdminInstallMode
 
 [Registry]
-Root: HKA; Subkey: "Software\Classes\.ddc"; ValueType: string; ValueData: "OpenConstructionDesign.Project"; Flags: uninsdeletevalue uninsdeletekeyifempty; Tasks: assoc
-Root: HKA; Subkey: "Software\Classes\OpenConstructionDesign.Project"; ValueType: string; ValueData: "OpenConstructionDesign project"; Flags: uninsdeletekey; Tasks: assoc
-Root: HKA; Subkey: "Software\Classes\OpenConstructionDesign.Project\DefaultIcon"; ValueType: string; ValueData: "{app}\ddc-app.exe,0"; Tasks: assoc
-Root: HKA; Subkey: "Software\Classes\OpenConstructionDesign.Project\shell\open\command"; ValueType: string; ValueData: """{app}\ddc-app.exe"" ""%1"""; Tasks: assoc
+Root: HKA; Subkey: "Software\Classes\.ddc"; ValueType: string; ValueData: "HungTriDesign.Project"; Flags: uninsdeletevalue uninsdeletekeyifempty; Tasks: assoc
+Root: HKA; Subkey: "Software\Classes\HungTriDesign.Project"; ValueType: string; ValueData: "Hưng Trí Design project"; Flags: uninsdeletekey; Tasks: assoc
+Root: HKA; Subkey: "Software\Classes\HungTriDesign.Project\DefaultIcon"; ValueType: string; ValueData: "{app}\ddc-app.exe,0"; Tasks: assoc
+Root: HKA; Subkey: "Software\Classes\HungTriDesign.Project\shell\open\command"; ValueType: string; ValueData: """{app}\ddc-app.exe"" ""%1"""; Tasks: assoc
 
 [Run]
-Filename: "{app}\ddc-app.exe"; Description: "{cm:LaunchProgram,OpenConstructionDesign}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\ddc-app.exe"; Description: "{cm:LaunchProgram,Hưng Trí Design}"; Flags: nowait postinstall skipifsilent

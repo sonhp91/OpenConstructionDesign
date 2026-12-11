@@ -36,32 +36,32 @@ jobs:
       - name: check files and registry
         shell: pwsh
         run: |
-          $app = Join-Path $env:LOCALAPPDATA 'Programs\OpenConstructionDesign'
+          $app = Join-Path $env:LOCALAPPDATA 'Programs\Hung Tri Design'
           $sm = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'
           $desk = [Environment]::GetFolderPath('Desktop')
           $need = @("$app\ddc-app.exe","$app\ddc.exe","$app\LICENSE","$app\unins000.exe",
-            "$sm\OpenConstructionDesign.lnk","$sm\Uninstall OpenConstructionDesign.lnk","$desk\OpenConstructionDesign.lnk")
+            "$sm\Hưng Trí Design.lnk","$sm\Uninstall Hưng Trí Design.lnk","$desk\Hưng Trí Design.lnk")
           $bad = $need | Where-Object { -not (Test-Path $_) }
           if ($bad) { $bad | ForEach-Object { "MISSING $_" }; Get-ChildItem $app -Recurse | Select-Object -First 30; exit 1 }
           $ext = (Get-ItemProperty 'HKCU:\Software\Classes\.ddc').'(default)'
-          if ($ext -ne 'OpenConstructionDesign.Project') { throw "assoc value: $ext" }
-          $cmd = (Get-ItemProperty 'HKCU:\Software\Classes\OpenConstructionDesign.Project\shell\open\command').'(default)'
+          if ($ext -ne 'HungTriDesign.Project') { throw "assoc value: $ext" }
+          $cmd = (Get-ItemProperty 'HKCU:\Software\Classes\HungTriDesign.Project\shell\open\command').'(default)'
           if ($cmd -notlike '*ddc-app.exe" "%1"') { throw "open command: $cmd" }
-          $u = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{6F1D2B7A-3C4E-4B8A-9D52-0DC0F5E1A7C3}_is1'
-          if ($u.DisplayName -ne 'OpenConstructionDesign' -or $u.DisplayVersion -ne '9.9.9') { throw "uninstall entry: $($u.DisplayName) $($u.DisplayVersion)" }
+          $u = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{B4A108C2-FB3B-4909-99B9-71024BE7105C}_is1'
+          if ($u.DisplayName -ne 'Hưng Trí Design' -or $u.DisplayVersion -ne '9.9.9') { throw "uninstall entry: $($u.DisplayName) $($u.DisplayVersion)" }
           if (Test-Path 'HKLM:\Software\Classes\.ddc') { throw 'machine-wide association written by a per-user install' }
           "install ok: $app"
       - name: silent uninstall and check removal
         shell: pwsh
         run: |
-          $app = Join-Path $env:LOCALAPPDATA 'Programs\OpenConstructionDesign'
+          $app = Join-Path $env:LOCALAPPDATA 'Programs\Hung Tri Design'
           $p = Start-Process "$app\unins000.exe" -Wait -PassThru -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART'
           if ($p.ExitCode -ne 0) { throw "uninstall exit $($p.ExitCode)" }
           for ($i = 0; $i -lt 30 -and (Test-Path "$app\ddc-app.exe"); $i++) { Start-Sleep 1 }
           $sm = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'
-          $left = @("$app\ddc-app.exe","$sm\OpenConstructionDesign.lnk","$([Environment]::GetFolderPath('Desktop'))\OpenConstructionDesign.lnk",
-            'HKCU:\Software\Classes\.ddc','HKCU:\Software\Classes\OpenConstructionDesign.Project',
-            'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{6F1D2B7A-3C4E-4B8A-9D52-0DC0F5E1A7C3}_is1') | Where-Object { Test-Path $_ }
+          $left = @("$app\ddc-app.exe","$sm\Hưng Trí Design.lnk","$([Environment]::GetFolderPath('Desktop'))\Hưng Trí Design.lnk",
+            'HKCU:\Software\Classes\.ddc','HKCU:\Software\Classes\HungTriDesign.Project',
+            'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{B4A108C2-FB3B-4909-99B9-71024BE7105C}_is1') | Where-Object { Test-Path $_ }
           if ($left) { $left | ForEach-Object { "LEFT $_" }; exit 1 }
           'uninstall ok'
       - uses: actions/upload-artifact@v4
@@ -77,10 +77,10 @@ jobs:
           sh packaging/macos/make_dmg.sh 9.9.9 stage test.dmg
           mnt=$(mktemp -d)
           hdiutil attach test.dmg -mountpoint "$mnt" -nobrowse -quiet
-          test -x "$mnt/OpenConstructionDesign.app/Contents/MacOS/ddc-app"
-          test -x "$mnt/OpenConstructionDesign.app/Contents/Resources/ddc"
+          test -x "$mnt/Hung Tri Design.app/Contents/MacOS/ddc-app"
+          test -x "$mnt/Hung Tri Design.app/Contents/Resources/ddc"
           test -f "$mnt/HOW-TO-OPEN.txt"
-          plutil -lint "$mnt/OpenConstructionDesign.app/Contents/Info.plist"
-          plutil -extract CFBundleDocumentTypes.0.CFBundleTypeExtensions.0 raw "$mnt/OpenConstructionDesign.app/Contents/Info.plist" | grep -x ddc
+          plutil -lint "$mnt/Hung Tri Design.app/Contents/Info.plist"
+          plutil -extract CFBundleDocumentTypes.0.CFBundleTypeExtensions.0 raw "$mnt/Hung Tri Design.app/Contents/Info.plist" | grep -x ddc
           hdiutil detach "$mnt" -quiet
           echo "dmg ok"

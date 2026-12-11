@@ -995,18 +995,18 @@ fn depth_rows(app: &EditorApp, ui: &mut egui::Ui, f: &mut Form, out: &mut Vec<Ou
 fn about(app: &mut EditorApp, ui: &mut egui::Ui, f: &mut Form, out: &mut Vec<Out>) {
     let th = &app.sh.theme;
     let c = &app.sh.cat;
-    row_k(ui, th, c, f, BRAND, |ui| {
+    row(ui, th, f, crate::brand::PRODUCT, &c.t(BRAND.1), |ui| {
         ui.label(
             RichText::new(format!(
                 "{} {}",
-                c.t("about.product"),
+                crate::brand::PRODUCT,
                 env!("CARGO_PKG_VERSION")
             ))
             .font(th.font(Role::Numeric))
             .color(th.c("text.primary")),
         );
     });
-    crate::brand::family_block(ui, th, c);
+    crate::brand::organization_block(ui, th, c);
     let info = licenses_win::about_info(app);
     row_k(ui, th, c, f, BUILD, |ui| {
         // right to left: the button is added first so that it ends up last

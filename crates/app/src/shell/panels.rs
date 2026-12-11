@@ -60,7 +60,7 @@ impl EditorApp {
         let full = ui.max_rect();
         {
             let th = &self.sh.theme;
-            crate::brand::design_mark(ui, th, 22.0);
+            crate::brand::organization_logo(ui, 22.0);
             ui.label(
                 th.rich(Role::WindowTitle, crate::brand::PRODUCT),
             );

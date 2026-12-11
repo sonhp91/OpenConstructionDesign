@@ -1,17 +1,15 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/design-mark-dark.svg">
-    <img src="docs/brand/design-mark-light.svg" alt="OpenConstructionDesign logo" width="72" height="72">
+    <img src="crates/app/data/brand/hungtri-logo.png" alt="Hưng Trí logo" width="320">
   </picture>
 </p>
 
-<h1 align="center">OpenConstructionDesign</h1>
+<h1 align="center">Hưng Trí Design</h1>
 
 <p align="center"><b>An open-source CAD-BIM editor where you and your AI build the same model with the same tools.</b><br>
 Desktop, browser and command line · IFC in and out · the desktop editor works offline, no account needed.</p>
 
 <p align="center">
-  <a href="https://github.com/datadrivenconstruction/OpenConstructionDesign/releases/latest"><img src="https://img.shields.io/github/v/release/datadrivenconstruction/OpenConstructionDesign?style=flat-square&label=release&color=3b6cf6" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-AGPL--3.0-3b6cf6?style=flat-square" alt="Licence: AGPL-3.0"></a>
   <img src="https://img.shields.io/badge/platform-Windows%20%C2%B7%20Linux%20%C2%B7%20macOS%20beta%20%C2%B7%20Browser-0f172a?style=flat-square" alt="Platforms: Windows, Linux, macOS beta, browser">
   <img src="https://img.shields.io/badge/IFC-2X3%20%C2%B7%204%20%C2%B7%204.3-2f855a?style=flat-square" alt="IFC 2X3, 4 and 4.3">
@@ -28,7 +26,8 @@ Desktop, browser and command line · IFC in and out · the desktop editor works 
   <a href="#erp-link">ERP link</a> ·
   <a href="#limits-and-roadmap">Limits</a> ·
   <a href="#build-from-source">Build</a> ·
-  <a href="https://openconstructiondesign.com">Website</a>
+  <a href="https://sonhp91.github.io/OpenConstructionDesign/">Open web editor</a> ·
+  <a href="https://hungtri.com/">Hưng Trí website</a>
 </p>
 
 <p align="center">
@@ -38,53 +37,27 @@ Desktop, browser and command line · IFC in and out · the desktop editor works 
   </picture>
 </p>
 
-OpenConstructionDesign is a CAD-BIM editor written in Rust, with its own geometry kernel and file
+Hưng Trí Design is a CAD-BIM editor written in Rust, with its own geometry kernel and file
 readers. A project is one SQLite file with the model and its full change history. Ask the
 built-in assistant, connect an agent over MCP or script it from the command line: every change
 arrives as a preview, and nothing touches your model until you press **Apply**.
 
-> [!NOTE]
-> Latest release: **v1.7.6** ([release notes](https://github.com/datadrivenconstruction/OpenConstructionDesign/releases/tag/v1.7.6),
-> [changelog](CHANGELOG.md)). The project format, APIs and interface can still change between
-> releases. Keep the originals of the files you open and an IFC export for long-term storage.
+
+> This Hưng Trí-branded project is derived from [OpenConstructionDesign](https://github.com/datadrivenconstruction/OpenConstructionDesign) and is not the upstream project. It is distributed under AGPL-3.0; see LICENSE, COPYRIGHT and TRADEMARKS.md.
+> Hưng Trí company information: [hungtri.com](https://hungtri.com/).
 
 ## Quick start
 
 ### Desktop
 
-Download from the [v1.7.6 release](https://github.com/datadrivenconstruction/OpenConstructionDesign/releases/tag/v1.7.6),
-unpack and start `ddc-app`. Each package also holds the `ddc` command-line tool.
+Binary releases for this fork are not available yet. Build the desktop application from source; see [Build from source](#build-from-source).
 
-<p align="center">
-  <a href="https://github.com/datadrivenconstruction/OpenConstructionDesign/releases/latest"><picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/images/download-windows-dark.webp">
-      <img src="docs/images/download-windows-light.webp" alt="Download for Windows (zip)" width="300"></picture></a>
-  <a href="https://github.com/datadrivenconstruction/OpenConstructionDesign/releases/latest"><picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/images/download-linux-dark.webp">
-      <img src="docs/images/download-linux-light.webp" alt="Download for Linux (tar.gz)" width="300"></picture></a>
-</p>
-
-| Platform | File | Notes |
-|---|---|---|
-| Windows x64 | `…-windows-x64.zip` | Unzip and run `ddc-app.exe`. Nothing is installed. |
-| Linux x64 | `…-linux-x64.tar.gz` | Built on Ubuntu 22.04 (glibc 2.35). |
-| Linux ARM64 (beta) | `…-linux-arm64-beta.tar.gz` | Built by CI; not yet tested on real ARM hardware. |
-| macOS, Apple silicon (beta) | `…-macos-arm64-beta.tar.gz` | Built by CI; not tested on a Mac, not signed. |
-| macOS, Intel (beta) | `…-macos-x64-beta.tar.gz` | Same as above. |
-
-`SHA256SUMS.txt` on the release page lists the checksum of every file. The downloads are not
-code-signed yet, so the system warns once: on Windows choose **More info**, then **Run anyway**;
-on macOS run `xattr -dr com.apple.quarantine <folder>`. If the window does not open or the view
-looks broken, start `ddc-app --safe-graphics`.
 
 ### Browser
 
-- **[Online demo](https://openconstructiondesign.com/demo/)**: the editor in a browser tab with
-  sample projects, nothing to install.
+- **[Online editor](https://sonhp91.github.io/OpenConstructionDesign/)**: custom domain [design.hungtri.com](https://design.hungtri.com/) will work after DNS is configured.
 - **Inside [OpenConstructionERP](https://github.com/datadrivenconstruction/OpenConstructionERP)**:
-  the ERP downloads the signed browser bundle
-  ([v1.7.3-web.1](https://github.com/datadrivenconstruction/OpenConstructionDesign/releases/tag/v1.7.3-web.1))
-  by itself, checks its SHA-256 and minisign signature and opens the editor next to the estimate.
+  this fork does not yet publish a signed ERP browser bundle.
 - **On your own machine**: build it with `bash tools/web/build_bundle.sh`; see [docs/BROWSER.md](docs/BROWSER.md).
 
 It is the same code as the desktop editor compiled to WebAssembly. Lua scripts, the MCP server,

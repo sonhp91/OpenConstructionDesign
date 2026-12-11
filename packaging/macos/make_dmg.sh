@@ -4,7 +4,7 @@
 set -e
 ver=$1; bin=$2; out=$3
 st=$(mktemp -d)
-app="$st/OpenConstructionDesign.app"
+app="$st/Hung Tri Design.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$bin/ddc-app" "$app/Contents/MacOS/ddc-app"
 cp "$bin/ddc" "$app/Contents/Resources/ddc"
@@ -12,7 +12,7 @@ cat > "$app/Contents/Info.plist" <<PL
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>CFBundleName</key><string>OpenConstructionDesign</string>
+<key>CFBundleName</key><string>Hưng Trí Design</string>
 <key>CFBundleIdentifier</key><string>io.datadrivenconstruction.openconstructiondesign</string>
 <key>CFBundleExecutable</key><string>ddc-app</string>
 <key>CFBundleVersion</key><string>$ver</string>
@@ -20,7 +20,7 @@ cat > "$app/Contents/Info.plist" <<PL
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>CFBundleDocumentTypes</key><array><dict>
-<key>CFBundleTypeName</key><string>OpenConstructionDesign project</string>
+<key>CFBundleTypeName</key><string>Hưng Trí Design project</string>
 <key>CFBundleTypeExtensions</key><array><string>ddc</string></array>
 <key>CFBundleTypeRole</key><string>Editor</string>
 </dict></array>
@@ -29,9 +29,9 @@ PL
 chmod +x "$app/Contents/MacOS/ddc-app" "$app/Contents/Resources/ddc"
 ln -s /Applications "$st/Applications"
 cat > "$st/HOW-TO-OPEN.txt" <<TX
-This app is not signed or notarized. On first start: right-click OpenConstructionDesign.app,
-choose Open, then Open again. If macOS still refuses: xattr -dr com.apple.quarantine /Applications/OpenConstructionDesign.app
+This app is not signed or notarized. On first start: right-click Hung Tri Design.app,
+choose Open, then Open again. If macOS still refuses: xattr -dr com.apple.quarantine /Applications/Hung Tri Design.app
 TX
 rm -f "$out"
-hdiutil create -volname OpenConstructionDesign -srcfolder "$st" -ov -format UDZO "$out"
+hdiutil create -volname "Hung Tri Design" -srcfolder "$st" -ov -format UDZO "$out"
 rm -rf "$st"

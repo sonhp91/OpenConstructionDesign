@@ -1,123 +1,156 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // SPDX-FileCopyrightText: 2026 Artem Boiko / DataDrivenConstruction.io and OpenConstructionDesign Contributors
-//! OpenConstruction brand: window icon, product mark and the family block. Marks come from the
-//! logo kit in `data/brand` and are rasterized from the SVGs.
+//! Hưng Trí Design brand: window icon, product mark and organization link.
 
-use ddc_ui::theme::{space, Mode};
+use ddc_ui::theme::space;
 use ddc_ui::typo::Role;
 use ddc_ui::{Catalog, Theme};
 use egui::{self, RichText, TextureHandle, TextureOptions, Vec2};
+use std::io::Cursor;
 
-pub const PRODUCT: &str = "OpenConstructionDesign";
-// Config constants for the family links. No source in the repo or docs names these sites:
-// both are confirmed before release (a wrong one only opens the wrong page).
-pub const URL_ERP: &str = "https://openconstructionerp.com";
-pub const URL_ACADEMY: &str = "https://openconstructionacademy.com";
+pub const PRODUCT: &str = "Hưng Trí Design";
+pub const URL_ORGANIZATION: &str = "https://hungtri.com";
 
-const APPICON: &str = include_str!("../data/brand/design-appicon-512.svg");
+const LOGO: &[u8] = include_bytes!("../data/brand/hungtri-logo.png");
 
-#[derive(Clone, Copy)]
-enum Mark {
-    Erp,
-    Design,
-    Academy,
-}
-
-fn mark_svg(m: Mark, dark: bool) -> &'static str {
-    match (m, dark) {
-        (Mark::Erp, false) => include_str!("../data/brand/erp-mark-light.svg"),
-        (Mark::Erp, true) => include_str!("../data/brand/erp-mark-dark.svg"),
-        (Mark::Design, false) => include_str!("../data/brand/design-mark-light.svg"),
-        (Mark::Design, true) => include_str!("../data/brand/design-mark-dark.svg"),
-        (Mark::Academy, false) => include_str!("../data/brand/academy-mark-light.svg"),
-        (Mark::Academy, true) => include_str!("../data/brand/academy-mark-dark.svg"),
+fn logo_pixels() -> Option<(usize, usize, Vec<u8>)> {
+    let mut decoder = png::Decoder::new(Cursor::new(LOGO));
+    decoder.set_transformations(png::Transformations::EXPAND | png::Transformations::STRIP_16);
+    let mut reader = decoder.read_info().ok()?;
+    let mut buf = vec![0; reader.output_buffer_size()];
+    let info = reader.next_frame(&mut buf).ok()?;
+    let (width, height) = (info.width as usize, info.height as usize);
+    let channels = match info.color_type {
+        png::ColorType::Rgb => 3,
+        png::ColorType::Rgba => 4,
+        png::ColorType::Grayscale => 1,
+        png::ColorType::GrayscaleAlpha => 2,
+        png::ColorType::Indexed => return None,
+    };
+    let pixels = &buf[..info.buffer_size()];
+    let mut rgba = Vec::with_capacity(width * height * 4);
+    for pixel in pixels.chunks_exact(channels) {
+        match info.color_type {
+            png::ColorType::Rgb => rgba.extend_from_slice(&[pixel[0], pixel[1], pixel[2], 255]),
+            png::ColorType::Rgba => rgba.extend_from_slice(pixel),
+            png::ColorType::Grayscale => rgba.extend_from_slice(&[pixel[0], pixel[0], pixel[0], 255]),
+            png::ColorType::GrayscaleAlpha => rgba.extend_from_slice(&[pixel[0], pixel[0], pixel[0], pixel[1]]),
+            png::ColorType::Indexed => return None,
+        }
     }
+    let mut bounds = (width, height, 0usize, 0usize);
+    for y in 0..height {
+        for x in 0..width {
+            let p = (y * width + x) * 4;
+            if rgba[p + 3] != 0 && rgba[p..p + 3].iter().any(|&c| c < 250) {
+                bounds.0 = bounds.0.min(x);
+                bounds.1 = bounds.1.min(y);
+                bounds.2 = bounds.2.max(x + 1);
+                bounds.3 = bounds.3.max(y + 1);
+            }
+        }
+    }
+    if bounds.0 >= bounds.2 || bounds.1 >= bounds.3 {
+        return None;
+    }
+    let (cropped_width, cropped_height) = (bounds.2 - bounds.0, bounds.3 - bounds.1);
+    let mut cropped = Vec::with_capacity(cropped_width * cropped_height * 4);
+    for y in bounds.1..bounds.3 {
+        let start = (y * width + bounds.0) * 4;
+        cropped.extend_from_slice(&rgba[start..start + cropped_width * 4]);
+    }
+    Some((cropped_width, cropped_height, cropped))
 }
 
-fn straight_rgba(img: &egui::ColorImage) -> Vec<u8> {
-    img.pixels
-        .iter()
-        .flat_map(|p| {
-            let a = p.a() as u32;
-            let un = |c: u8| if a == 0 { 0 } else { ((c as u32 * 255 + a / 2) / a).min(255) as u8 };
-            [un(p.r()), un(p.g()), un(p.b()), p.a()]
-        })
-        .collect()
+fn logo_texture(ctx: &egui::Context) -> Option<(TextureHandle, f32)> {
+    let id = egui::Id::new("brand.hungtri.logo");
+    if let Some(cached) = ctx.data(|d| d.get_temp::<(TextureHandle, f32)>(id)) {
+        return Some(cached);
+    }
+    let (width, height, rgba) = logo_pixels()?;
+    let image = egui::ColorImage::from_rgba_unmultiplied([width, height], &rgba);
+    let texture = ctx.load_texture("brand.hungtri.logo", image, TextureOptions::LINEAR);
+    let cached = (texture, width as f32 / height as f32);
+    ctx.data_mut(|d| d.insert_temp(id, cached.clone()));
+    Some(cached)
 }
 
-/// App icon for the window and task bar (256 px, straight alpha).
+fn fitted_icon(width: usize, height: usize, logo: &[u8]) -> Vec<u8> {
+    let side = 256usize;
+    let inset = 8usize;
+    let scale = ((side - inset * 2) as f32 / width as f32)
+        .min((side - inset * 2) as f32 / height as f32);
+    let out_width = (width as f32 * scale).round().max(1.0) as usize;
+    let out_height = (height as f32 * scale).round().max(1.0) as usize;
+    let offset_x = (side - out_width) / 2;
+    let offset_y = (side - out_height) / 2;
+    let mut out = vec![255; side * side * 4];
+    for y in 0..out_height {
+        for x in 0..out_width {
+            let src_x = x * width / out_width;
+            let src_y = y * height / out_height;
+            let src = (src_y * width + src_x) * 4;
+            let dst = ((offset_y + y) * side + offset_x + x) * 4;
+            out[dst..dst + 4].copy_from_slice(&logo[src..src + 4]);
+        }
+    }
+    out
+}
+
+/// App icon for the window and task bar.
 pub fn window_icon() -> egui::IconData {
-    let px = 256;
-    match ddc_ui::icons::rasterize_svg(APPICON, px) {
-        Ok(img) => egui::IconData { rgba: straight_rgba(&img), width: px, height: px },
-        Err(_) => egui::IconData::default(),
+    match logo_pixels() {
+        Some((width, height, rgba)) => egui::IconData {
+            rgba: fitted_icon(width, height, &rgba),
+            width: 256,
+            height: 256,
+        },
+        None => egui::IconData::default(),
     }
 }
 
-fn texture(ctx: &egui::Context, m: Mark, dark: bool) -> Option<TextureHandle> {
-    let id = egui::Id::new(("brand.mark", m as u8, dark));
-    if let Some(t) = ctx.data(|d| d.get_temp::<TextureHandle>(id)) {
-        return Some(t);
-    }
-    let img = ddc_ui::icons::rasterize_svg(mark_svg(m, dark), 96).ok()?;
-    let t = ctx.load_texture(format!("brand-mark-{}-{dark}", m as u8), img, TextureOptions::LINEAR);
-    ctx.data_mut(|d| d.insert_temp(id, t.clone()));
-    Some(t)
-}
-
-/// The Design mark at `side` logical px, for headers.
-pub fn design_mark(ui: &mut egui::Ui, th: &Theme, side: f32) {
-    let dark = th.mode == Mode::Dark;
-    if let Some(t) = texture(ui.ctx(), Mark::Design, dark) {
-        ui.add(egui::Image::new((t.id(), Vec2::splat(side))));
+/// The organization logo at `side` logical px high, for headers.
+pub fn organization_logo(ui: &mut egui::Ui, side: f32) {
+    if let Some((texture, ratio)) = logo_texture(ui.ctx()) {
+        ui.add(egui::Image::new((texture.id(), Vec2::new(side * ratio, side))));
     }
 }
 
-/// «OpenConstruction family»: ERP, Design (this app), Academy; the other two open in the browser.
-pub fn family_block(ui: &mut egui::Ui, th: &Theme, c: &Catalog) {
-    let dark = th.mode == Mode::Dark;
+/// Hưng Trí company information; the website opens in the browser.
+pub fn organization_block(ui: &mut egui::Ui, th: &Theme, c: &Catalog) {
     ui.label(
-        RichText::new(c.t("brand.family.title"))
+        RichText::new(c.t("brand.organization.title"))
             .font(th.font(Role::Section))
             .color(th.c("text.secondary")),
     );
     ui.add_space(space::XS);
-    let rows = [
-        (Mark::Erp, "OpenConstructionERP", "brand.family.erp", Some(URL_ERP)),
-        (Mark::Design, PRODUCT, "brand.family.design", None),
-        (Mark::Academy, "OpenConstructionAcademy", "brand.family.academy", Some(URL_ACADEMY)),
-    ];
-    for (m, name, key, url) in rows {
-        ui.horizontal(|ui| {
-            if let Some(t) = texture(ui.ctx(), m, dark) {
-                ui.add(egui::Image::new((t.id(), Vec2::splat(24.0))));
+    ui.horizontal(|ui| {
+        if let Some((texture, ratio)) = logo_texture(ui.ctx()) {
+            ui.add(egui::Image::new((texture.id(), Vec2::new(120.0, 120.0 / ratio))));
+        }
+        ui.vertical(|ui| {
+            ui.spacing_mut().item_spacing.y = space::XXS;
+            let link = ui.link(RichText::new(c.t("brand.organization.name")).font(th.font(Role::BodyStrong)));
+            if link.clicked() && crate::update::open_url(URL_ORGANIZATION).is_err() {
+                ui.ctx().copy_text(URL_ORGANIZATION.to_string());
             }
-            ui.vertical(|ui| {
-                ui.spacing_mut().item_spacing.y = space::XXS;
-                match url {
-                    Some(u) => {
-                        let r = ui.link(RichText::new(name).font(th.font(Role::BodyStrong)));
-                        if r.on_hover_text(c.t("brand.family.open")).clicked()
-                            && crate::update::open_url(u).is_err()
-                        {
-                            ui.ctx().copy_text(u.to_string());
-                        }
-                    }
-                    None => {
-                        ui.label(
-                            RichText::new(name)
-                                .font(th.font(Role::BodyStrong))
-                                .color(th.c("accent")),
-                        );
-                    }
-                }
-                ui.label(
-                    RichText::new(c.t(key))
-                        .font(th.font(Role::Caption))
-                        .color(th.c("text.secondary")),
-                );
-            });
+            ui.label(
+                RichText::new(c.t("brand.organization.open"))
+                    .font(th.font(Role::Caption))
+                    .color(th.c("text.secondary")),
+            );
         });
-        ui.add_space(space::XS);
+    });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn embedded_company_logo_renders_a_window_icon() {
+        let icon = window_icon();
+        assert_eq!((icon.width, icon.height), (256, 256));
+        assert!(icon.rgba.chunks_exact(4).any(|p| p[0] < 100 && p[1] < 100));
     }
 }

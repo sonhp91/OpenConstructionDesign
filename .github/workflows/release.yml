@@ -39,7 +39,7 @@ jobs:
             *-*) pre="--prerelease" ;;
           esac
           python3 tools/release_notes.py "$TAG" > notes.md
-          gh release create "$TAG" $pre --title "OpenConstructionDesign $TAG" --notes-file notes.md --generate-notes
+          gh release create "$TAG" $pre --title "Hưng Trí Design $TAG" --notes-file notes.md --generate-notes
 
   build:
     name: build ${{ matrix.os }}
@@ -128,7 +128,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          name="OpenConstructionDesign-$TAG"
+          name="HungTriDesign-$TAG"
           mkdir -p "pkg/$name"
           cp LICENSE NOTICE README.md THIRD_PARTY_LICENSES.txt "pkg/$name/"
           if [ "$RUNNER_OS" = "Windows" ]; then
@@ -190,7 +190,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           out=target/${{ matrix.target }}/release
-          name="OpenConstructionDesign-${TAG//\//-}"
+          name="HungTriDesign-${TAG//\//-}"
           mkdir -p "pkg/$name"
           cp LICENSE NOTICE README.md THIRD_PARTY_LICENSES.txt "$out/ddc-app" "$out/ddc" "pkg/$name/"
           {
@@ -265,7 +265,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          name="OpenConstructionDesign-${TAG//\//-}"
+          name="HungTriDesign-${TAG//\//-}"
           mkdir -p "pkg/$name"
           cp LICENSE NOTICE README.md THIRD_PARTY_LICENSES.txt target/release/ddc-app target/release/ddc "pkg/$name/"
           {

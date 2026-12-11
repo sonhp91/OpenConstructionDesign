@@ -52,8 +52,8 @@ jobs:
         run: |
           umask 077
           printf '%s\n' "$KEY" > "$RUNNER_TEMP/web.key"
-          z="dist/web-release/OpenConstructionDesign-v$WEB_VERSION-web.zip"
-          minisign -S -s "$RUNNER_TEMP/web.key" -m "$z" -t "OpenConstructionDesign v$WEB_VERSION web" < /dev/null
+          z="dist/web-release/HungTriDesign-v$WEB_VERSION-web.zip"
+          minisign -S -s "$RUNNER_TEMP/web.key" -m "$z" -t "Hưng Trí Design v$WEB_VERSION web" < /dev/null
           rm -f "$RUNNER_TEMP/web.key"
           printf 'untrusted comment: minisign public key BF094D8BDEC11250\nRWRQEsHei00Jv06/bIbP+9IlcrI3E27xptCjoSaZ294rMpY+bhmkGiP/\n' > "$RUNNER_TEMP/web.pub"
           minisign -V -p "$RUNNER_TEMP/web.pub" -m "$z"
