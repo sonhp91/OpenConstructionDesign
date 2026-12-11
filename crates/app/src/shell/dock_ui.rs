@@ -365,6 +365,42 @@ fn h_scale_down(app: &mut EditorApp) {
 }
 
 #[cfg(target_arch = "wasm32")]
+thread_local! {
+    static BROWSER_FULLSCREEN_ESCAPE: std::cell::RefCell<
+        Option<wasm_bindgen::closure::Closure<dyn FnMut(web_sys::KeyboardEvent)>>,
+    > = std::cell::RefCell::new(None);
+}
+
+#[cfg(target_arch = "wasm32")]
+fn install_browser_fullscreen_escape(document: &web_sys::Document) -> Result<(), String> {
+    use wasm_bindgen::JsCast;
+
+    BROWSER_FULLSCREEN_ESCAPE.with(|stored| {
+        if stored.borrow().is_some() {
+            return Ok(());
+        }
+        let doc = document.clone();
+        let listener = wasm_bindgen::closure::Closure::wrap(Box::new(
+            move |event: web_sys::KeyboardEvent| {
+                if event.key() == "Escape" && doc.fullscreen_element().is_some() {
+                    doc.exit_fullscreen();
+                    event.prevent_default();
+                }
+            },
+        ) as Box<dyn FnMut(_)>);
+        document
+            .add_event_listener_with_callback_and_bool(
+                "keydown",
+                listener.as_ref().unchecked_ref(),
+                true,
+            )
+            .map_err(|error| format!("{error:?}"))?;
+        *stored.borrow_mut() = Some(listener);
+        Ok(())
+    })
+}
+
+#[cfg(target_arch = "wasm32")]
 fn toggle_browser_fullscreen(app: &mut EditorApp) {
     let result = (|| {
         let window = web_sys::window()
@@ -376,6 +412,7 @@ fn toggle_browser_fullscreen(app: &mut EditorApp) {
             document.exit_fullscreen();
             Ok(())
         } else {
+            install_browser_fullscreen_escape(&document)?;
             document
                 .document_element()
                 .ok_or_else(|| "browser document root is unavailable".to_string())?
