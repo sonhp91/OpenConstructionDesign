@@ -93,6 +93,7 @@ dxf-export = ["ddc-io/dxf-write"]
 [build-dependencies]
 # SHA-256 for the build record tag; already in the tree: MIT OR Apache-2.0
 sha2 = "0.10"
+embed-resource = "3"
 
 [dev-dependencies]
 # DXF writer for drawing fixtures in tests only

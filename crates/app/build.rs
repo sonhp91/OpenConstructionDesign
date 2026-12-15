@@ -158,6 +158,11 @@ fn main() {
     println!("cargo:rerun-if-env-changed=DDC_BUILD_COMMIT");
     println!("cargo:rerun-if-env-changed=DDC_BUILD_DATE");
     println!("cargo:rerun-if-changed=build.rs");
+    println!("cargo:rerun-if-changed=app.rc");
+    println!("cargo:rerun-if-changed=data/brand/hungtri.ico");
+    embed_resource::compile_for("app.rc", ["ddc-app"], embed_resource::NONE)
+        .manifest_required()
+        .expect("compile application icon");
     watch_git();
     write_build_record();
     let env = |k: &str| std::env::var(k).ok().filter(|s| !s.trim().is_empty());

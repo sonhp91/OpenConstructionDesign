@@ -23,6 +23,7 @@ PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog commandline
 OutputDir={#OutDir}
 OutputBaseFilename=HungTriDesign-{#AppVersion}-windows-x64-setup
+SetupIconFile=..\..\crates\app\data\brand\hungtri.ico
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 Compression=lzma2

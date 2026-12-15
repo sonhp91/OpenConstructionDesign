@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   # a new workflow cannot be dispatched before it is on main: run on pushes of the packaging files
   push:
-    paths: ['packaging/**', '.github/workflows/installers-test.yml']
+    paths: ['packaging/**', 'crates/app/data/brand/hungtri.ico', '.github/workflows/installers-test.yml']
 permissions:
   contents: read
 jobs:
@@ -22,6 +22,9 @@ jobs:
       - name: build installer
         shell: bash
         run: bash packaging/windows/build_installer.sh 9.9.9 stage out
+      - name: check installer icon
+        shell: pwsh
+        run: ./packaging/windows/check_icon.ps1 (Get-ChildItem out -Filter *-setup.exe).FullName
       - name: winget template renders
         shell: bash
         run: |

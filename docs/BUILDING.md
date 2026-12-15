@@ -48,6 +48,9 @@ installed bridges live in the user configuration directory (`%APPDATA%\ddc-edito
 Windows, `$XDG_CONFIG_HOME/ddc-editor` or `~/.config/ddc-editor` elsewhere). `DDC_BRIDGE_DIR`
 overrides where bridge packages are looked up.
 
+On Windows, the application and installer use `crates/app/data/brand/hungtri.ico`.
+After changing the company logo, regenerate it with `powershell -File tools/hungtri_icon.ps1`.
+
 ## Tests
 
 `tools/check.ps1` runs formatting, tests and clippy for one crate or the workspace and prints
