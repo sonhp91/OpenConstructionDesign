@@ -1,0 +1,10 @@
+{
+  "login.title": "Sign in",
+  "login.warning": "Testing only: account passwords are publicly readable. Do not use real passwords.",
+  "login.username": "Username",
+  "login.password": "Password",
+  "login.submit": "Sign in",
+  "login.checking": "Checking account...",
+  "login.invalid": "Incorrect username or password.",
+  "login.unavailable": "Could not read the account list. Check the connection and try again."
+}

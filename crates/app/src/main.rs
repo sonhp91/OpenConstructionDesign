@@ -21,6 +21,8 @@ use ddc_geom::v2;
 use ddc_render::{headless, OrbitCamera};
 use web_time::Instant;
 
+mod login;
+
 struct Args {
     grid: (usize, usize),
     frames: u32,
@@ -577,7 +579,11 @@ fn main() -> Result<(), String> {
                     "light" => false,
                     _ => !matches!(cc.egui_ctx.system_theme(), Some(egui::Theme::Light)),
                 };
-                Ok(Box::new(Boot { steps, dark }))
+                Ok(Box::new(Boot {
+                    steps,
+                    dark,
+                    login: login::Login::default(),
+                }))
             }),
         );
         if let Err(e) = r {
@@ -622,16 +628,23 @@ fn main() -> Result<(), String> {
 struct Boot {
     steps: ddc_app::splash::Steps<Window>,
     dark: bool,
+    login: login::Login,
 }
 
 impl eframe::App for Boot {
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
-        if let Some(w) = self.steps.value() {
-            eframe::App::raw_input_hook(w, ctx, raw);
+        if self.login.authorized() {
+            if let Some(w) = self.steps.value() {
+                eframe::App::raw_input_hook(w, ctx, raw);
+            }
         }
     }
 
     fn update(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
+        if !self.login.authorized() {
+            self.login.show(ctx);
+            return;
+        }
         match self.steps.tick() {
             ddc_app::splash::Phase::Splash(p) => {
                 // the saved window geometry is applied before the first picture is shown

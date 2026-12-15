@@ -12,6 +12,13 @@ This guide covers the core workflows. Commands live on the ribbon tabs (Architec
 Structure, Systems, Annotate, View, Data, Manage); any command can also be found with the
 command palette (**Ctrl+K**). **F1** opens help. Press **Esc** twice to leave any tool.
 
+## Test sign-in
+
+The desktop editor requires an internet connection to check the public test account list
+at <https://github.com/sonhp91/hungtri-users>. The initial test account is `demo` / `demo`.
+Accounts in that list are public and the sign-in can be bypassed. Do not use real passwords
+or rely on it to protect sensitive data.
+
 ## Projects and files
 
 - **Ctrl+N** new project, **Ctrl+O** open, **Ctrl+S** save. A project is one `.ddc` file.

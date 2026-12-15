@@ -1,0 +1,10 @@
+{
+  "login.title": "Đăng nhập",
+  "login.warning": "Chỉ thử nghiệm: mật khẩu tài khoản có thể bị công khai. Không dùng mật khẩu thật.",
+  "login.username": "Tên đăng nhập",
+  "login.password": "Mật khẩu",
+  "login.submit": "Đăng nhập",
+  "login.checking": "Đang kiểm tra tài khoản...",
+  "login.invalid": "Tên đăng nhập hoặc mật khẩu không đúng.",
+  "login.unavailable": "Không đọc được danh sách tài khoản. Hãy kiểm tra kết nối và thử lại."
+}
